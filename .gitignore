@@ -1,0 +1,5 @@
+.segredos.env
+*.json
+!realms/*.json
+evidencias/*.txt
+__pycache__/

@@ -1,0 +1,74 @@
+# =====================================================================
+# Trabalho M3 - Seguranca de Sistemas Computacionais (UNIVALI 2026/2)
+# Laboratorio de federacao de credenciais com Keycloak (OIDC)
+#
+#   idp-univali  -> IdP de ORIGEM (onde a credencial do usuario nasce)
+#                   http://idp.localhost:8081
+#   kc-portal    -> BROKER / IdP do provedor de servico (federa o idp-univali)
+#                   http://broker.localhost:8080
+#   O "cliente" e o curl (mais o navegador para a tela de login).
+#
+# Os dois Keycloaks sobem VAZIOS (apenas o usuario administrador).
+# Toda a configuracao de realms, clientes, usuarios e federacao e
+# feita pela equipe, seguindo o roteiro.
+#
+# Uso:  docker compose up -d        (sobe os 2 Keycloaks)
+#       docker compose --profile alternativo up -d   (inclui o IdP alternativo)
+# =====================================================================
+
+name: m3-federacao
+
+services:
+
+  idp-univali:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --http-port=8081
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${IDP_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${IDP_ADMIN_PASSWORD:-admin-idp}
+      KC_HOSTNAME: http://idp.localhost:8081
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8081:8081"
+    networks:
+      federacao:
+        aliases: [idp.localhost]
+    volumes:
+      - idp-dados:/opt/keycloak/data
+
+  kc-portal:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --http-port=8080
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${BROKER_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${BROKER_ADMIN_PASSWORD:-admin-broker}
+      KC_HOSTNAME: http://broker.localhost:8080
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    networks:
+      federacao:
+        aliases: [broker.localhost]
+    volumes:
+      - broker-dados:/opt/keycloak/data
+
+  # IdP ALTERNATIVO (opcional): servidor OIDC de testes, sem cadastro.
+  # Aceita qualquer usuario no formulario de login.
+  idp-alternativo:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    profiles: [alternativo]
+    environment:
+      SERVER_PORT: "8082"
+      JSON_CONFIG: '{"interactiveLogin": true}'
+    ports:
+      - "8082:8082"
+    networks:
+      federacao:
+        aliases: [mock.localhost]
+
+networks:
+  federacao: {}
+
+volumes:
+  idp-dados: {}
+  broker-dados: {}
