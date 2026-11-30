@@ -2,8 +2,8 @@
 
 ```bash
 docker compose up -d                          # sobe idp-univali (8081) e kc-portal (8080)
-python ferramentas/configurar_parte_a.py      # aplica A1–A6 e grava os segredos em .segredos.env (fora do Git)
-# depois siga comandos_equipe.sh bloco a bloco (Git Bash)
+# configure A1–A6 no console de administração (http://localhost:8081/admin e :8080/admin)
+# copie os segredos dos clientes para .segredos.env e siga comandos_equipe.sh bloco a bloco (Git Bash)
 ```
 
 O relatório está em `relatorio.pdf`.

@@ -1,8 +1,8 @@
 # =====================================================================
 # Trabalho M3 - comandos da equipe (bash / Git Bash). Baseado no comandos_curl.sh do kit.
 # NAO execute tudo de uma vez: copie bloco a bloco, conforme o roteiro.
-# Os segredos NAO estao aqui: ficam em .segredos.env (gerado por ferramentas/configurar_parte_a.py,
-# ou copiados da aba Credentials), que esta no .gitignore.
+# Os segredos NAO estao aqui: ficam em .segredos.env (copiados da aba Credentials de cada cliente),
+# que esta no .gitignore.
 # =====================================================================
 
 # ---------- 0. Variaveis
@@ -12,14 +12,12 @@ CLIENTE=cliente-teste
 API=api-notas
 REDIRECT=http://localhost:9999/callback
 LAB="python ferramentas/oidc_lab.py"
-NAV="python ferramentas/navegador_simulado.py"   # so para verificacao; a demo usa o navegador
 SEGREDO='<SEGREDO_CLIENTE_TESTE>'                 # marcador
 SEGREDO_API='<SEGREDO_API_NOTAS>'                 # marcador
 [ -f .segredos.env ] && . ./.segredos.env         # sobrescreve os marcadores localmente
 mascara() { echo "${1:0:4}****"; }                # para mostrar segredos/tokens no relatorio
 
-# ---------- A. Configuracao (alternativa reprodutivel aos passos de tela A1-A6)
-# python ferramentas/configurar_parte_a.py
+# ---------- A. Configuracao: feita no console de administracao (A1-A6), conforme o roteiro
 
 # ---------- B1. Descoberta e chaves publicas
 curl -s http://broker.localhost:8080/realms/portal/.well-known/openid-configuration
@@ -31,7 +29,6 @@ eval "$($LAB pkce)"
 URL="$BROKER/auth?client_id=$CLIENTE&response_type=code&scope=openid%20profile%20email&redirect_uri=$REDIRECT&state=xyz123&code_challenge=$CHALLENGE&code_challenge_method=S256"
 echo "$URL"
 # navegador anonimo -> "Entrar com a Universidade" -> login -> copiar code= da barra de endereco
-# (verificacao sem navegador:  CALLBACK=$($NAV "$URL" ana 'Senha#Ana2026'); CODE=${CALLBACK##*code=})
 CODE='COLE_O_CODE_AQUI'
 curl -s -u "$CLIENTE:$SEGREDO" -d grant_type=authorization_code -d "code=$CODE" \
      -d "redirect_uri=$REDIRECT" -d "code_verifier=$VERIFIER" $BROKER/token > tokens.json
